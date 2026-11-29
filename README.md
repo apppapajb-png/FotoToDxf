@@ -37,3 +37,19 @@ oder einer **SVG** eine **DXF R12** mit echten Linien und Bögen für Xilog Maes
 - Stufe 3: Live‑„DXF Camera“ (iPhone) – Live‑Kamerabild zeigt nur Kanten, zielen/auslösen → DXF.
 
 Hinweis: Für maßgenaue Teile muss das A4‑Blatt (oder eine Platte mit bekannter Größe) mit im Bild liegen.
+
+---
+
+# Kreisverbindung — iPhone-App (Ordner `kreisverbindung/`)
+
+Web-App fürs iPhone (Port der Windows-Version 1.5): Verbindung zweier Kreise mit **Außen-/Innentangenten** oder
+**Verbindungsradius R (konkav/konvex)**, geschlossene Kontur, Berühr-/Tangentenpunkte, Elementtabelle mit G1/G2/G3,
+Punkte fangen, Messen gerade/schräg, DXF öffnen, Löschen/Stutzen, **DXF speichern (R12)**, PDF A4 quer, Drucken,
+Screenshot und **QR-Code zum Teilen**. Alles rechnet auf dem Gerät, funktioniert nach dem ersten Start auch offline.
+
+- Adresse (nach GitHub Pages): **https://DEINNAME.github.io/FotoToDxf/kreisverbindung/**
+- Auf dem iPhone in Safari öffnen → Teilen-Symbol → **„Zum Home-Bildschirm“** → startet wie eine App.
+- Bedienung: ein Finger = verschieben, zwei Finger = zoomen, antippen = Punkt fangen, lange drücken = Menü.
+  Anleitung in der App unter **„? Hilfe“**.
+- Dateien: `index.html` (Oberfläche), `kv-geom.js` (Rechenkern, DXF lesen/schreiben), `kv-app.js` (Bedienung),
+  `sw.js` + `manifest.webmanifest` (Offline/Home-Bildschirm), Icons.

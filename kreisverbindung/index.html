@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4f86">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kreisverbindung">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kreisverbindung</title>
+<style>
+  :root{--bg:#eef2f7;--head:#1f4f86;--accent:#2b6cb0;--orange:#e07b00;--green:#1a9e4b;--card:#fff;--line:#d7dee8;--txt:#1a2330;--muted:#5b6780;--red:#c53030;
+    --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);--cvh:44vh}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(16px + var(--sab))}
+  header{background:var(--head);color:#fff;padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal));display:flex;align-items:center;gap:10px}
+  header img{width:32px;height:32px;border-radius:8px}
+  header h1{font-size:18px;margin:0;font-weight:700;flex:1;line-height:1.1}
+  header h1 small{display:block;font-size:11px;font-weight:400;opacity:.8}
+  header button{min-height:36px;padding:6px 12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:14px}
+  #stage{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px calc(10px + var(--sar)) 6px calc(10px + var(--sal));box-shadow:0 4px 10px -8px rgba(0,0,0,.35)}
+  #stage.loose{position:relative;box-shadow:none}
+  .cvwrap{position:relative;height:var(--cvh);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #cv{display:block;width:100%;height:100%;touch-action:none}
+  .cvbtns{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:6px}
+  .cvbtns button{width:40px;height:40px;min-height:0;padding:0;border-radius:10px;background:rgba(255,255,255,.92);color:var(--txt);border:1px solid var(--line);font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #status{font-size:12.5px;color:#33415c;min-height:34px;padding:4px 2px 2px;line-height:1.35;overflow-wrap:anywhere}
+  #status.err{color:var(--red)}
+  .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#dfe6f0;border-radius:11px;padding:3px}
+  .tools button{min-height:42px;padding:4px 2px;font-size:11.5px;line-height:1.1;background:transparent;color:#33415c;border-radius:9px;flex-direction:column;gap:1px;font-weight:600}
+  .tools button .ic{font-size:17px}
+  .tools button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .quick{display:flex;gap:6px;margin-top:6px}
+  .quick button{flex:1;min-height:38px;padding:6px;font-size:13px}
+  main{padding:10px calc(10px + var(--sar)) 0 calc(10px + var(--sal));max-width:760px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--accent);display:flex;align-items:center;gap:8px}
+  h2 .sp{flex:1}
+  button{font:inherit;border:0;border-radius:11px;padding:10px 12px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+  button.ghost{background:#fff;color:var(--txt);border:1px solid var(--line)}
+  button.orange{background:var(--orange)}
+  button.green{background:var(--green)}
+  button.small{min-height:34px;padding:5px 10px;font-size:13px}
+  button:active{filter:brightness(.92)}
+  button:disabled{opacity:.45}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .circ{border:1px solid var(--line);border-radius:11px;padding:8px 10px 10px;margin-bottom:8px}
+  .circ .tt{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px}
+  .fld{display:flex;align-items:center;gap:4px;min-width:0}
+  .fld>span{font-size:14px;color:var(--muted);width:20px;flex:none;text-align:center;font-weight:600}
+  .fld input{flex:1;min-width:0}
+  .pm{width:34px;min-height:40px;padding:0;flex:none;background:#eef2f8;color:var(--txt);border:1px solid var(--line);font-size:16px}
+  input[type=text]{font:16px ui-monospace,Menlo,monospace;padding:9px 8px;border:1px solid var(--line);border-radius:9px;text-align:right;background:#fff;color:var(--txt);width:100%;-webkit-appearance:none;appearance:none}
+  input.bad{background:#fed7d7;border-color:#e88}
+  input:disabled{background:#eee;color:#999}
+  .modes{display:flex;flex-direction:column;gap:6px}
+  .modes label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14.5px}
+  .modes label.on{border-color:var(--accent);background:#eef4fc}
+  .modes input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .rrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14.5px}
+  .rrow input{width:130px}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f5;font-size:14.5px}
+  .sw:last-child{border-bottom:0}
+  .sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#cfd6e0;position:relative;flex:none;margin:0;transition:background .15s}
+  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+  .sw input:checked{background:var(--green)}
+  .sw input:checked::after{left:23px}
+  #info{font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  #info .k{color:#667}
+  #info .err{color:var(--red);font-weight:700}
+  #info .warn{color:#c05621}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;font:12.5px ui-monospace,Menlo,monospace;min-width:100%}
+  th{background:#f2f5fa;font:600 12px -apple-system,sans-serif;color:#44506a;position:sticky;top:0}
+  th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #edf0f5}
+  td.l,th.l{text-align:left}
+  tr.sel td{background:#e3f6e9;color:#0f6b31;font-weight:700}
+  .empty{font-size:13px;color:var(--muted);padding:10px;text-align:center}
+  .hint{font-size:13px;color:var(--muted);line-height:1.5}
+  .pinfo{font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#f5f2fc;color:#4c2f9c;border-radius:9px;padding:7px 9px;margin:8px 0;white-space:pre-wrap}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .btnrow>*{flex:1 1 auto}
+  label.file{position:relative;overflow:hidden}
+  label.file input{position:absolute;inset:0;opacity:0;font-size:0}
+  #qrbox{display:flex;justify-content:center;padding:10px}
+  #qrbox img,#qrbox canvas{width:200px;height:200px;image-rendering:pixelated}
+  .center{text-align:center}
+  .url{font:12px ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all;text-align:center}
+  footer{text-align:center;color:#99a;font-size:12px;padding:10px 0 4px}
+  .hide{display:none!important}
+  /* Overlays */
+  .ov{position:fixed;inset:0;background:rgba(15,25,40,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + var(--sab));max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .sheet h3{margin:2px 0 10px;font-size:16px;color:var(--accent)}
+  .sheet .acts{display:flex;flex-direction:column;gap:8px}
+  .sheet .acts button{width:100%}
+  #help .sheet{max-height:92vh}
+  #help h4{color:var(--accent);margin:16px 0 6px;font-size:15px}
+  #help p,#help li{font-size:14px;line-height:1.55;color:#2a3242}
+  #help ul{padding-left:18px;margin:4px 0}
+  #toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:rgba(20,30,45,.92);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:200;max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+  #toast.show{opacity:1}
+  #print-area{display:none}
+  @media (min-width:900px){ :root{--cvh:58vh} }
+  @media print{
+    @page{size:A4 landscape;margin:0}
+    body>*{display:none!important}
+    #print-area{display:block!important}
+    #print-area img{width:100%;height:auto;display:block}
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="apple-touch-icon.png" alt="">
+  <h1>Kreisverbindung<small>Verbindung zweier Kreise · v1.5</small></h1>
+  <button id="btn-help" type="button">? Hilfe</button>
+</header>
+
+<section id="stage">
+  <div class="cvwrap" id="cvwrap">
+    <canvas id="cv"></canvas>
+    <div class="cvbtns">
+      <button id="btn-fit" type="button" title="Einpassen">⤢</button>
+      <button id="btn-size" type="button" title="Grafik größer/kleiner">⇕</button>
+      <button id="btn-pin" type="button" title="Grafik anheften">📌</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div class="tools" id="tools">
+    <button type="button" data-tool="fang" class="on"><span class="ic">⌖</span>Fangen</button>
+    <button type="button" data-tool="mess_g"><span class="ic">↔</span>Messen gerade</button>
+    <button type="button" data-tool="mess_s"><span class="ic">⤡</span>Messen schräg</button>
+    <button type="button" data-tool="loeschen"><span class="ic">✕</span>Löschen</button>
+    <button type="button" data-tool="stutzen"><span class="ic">✂</span>Stutzen</button>
+  </div>
+  <div class="quick">
+    <button type="button" class="ghost" id="btn-undo">↶ Rückgängig</button>
+    <button type="button" class="ghost" id="btn-take">Ergebnis → Zeichnung</button>
+    <button type="button" class="ghost" id="btn-calc">👁 Berechnung</button>
+  </div>
+</section>
+
+<main>
+  <div class="card">
+    <h2>Kreise<span class="sp"></span><button type="button" class="ghost small" id="btn-swap">⇄ Tauschen</button></h2>
+    <div class="circ">
+      <div class="tt">Kreis 1 (M1)</div>
+      <div class="grid2">
+        <div class="fld"><span>X</span><input type="text" inputmode="decimal" id="x1" autocomplete="off"><button type="button" class="pm" data-pm="x1">±</button></div>
+        <div class="fld"><span>Y</span><input type="text" inputmode="decimal" id="y1" autocomplete="off"><button type="button" class="pm" data-pm="y1">±</button></div>
+        <div class="fld"><span class="rl">R</span><input type="text" inputmode="decimal" id="r1" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="circ">
+      <div class="tt">Kreis 2 (M2)</div>
+      <div class="grid2">
+        <div class="fld"><span>X</span><input type="text" inputmode="decimal" id="x2" autocomplete="off"><button type="button" class="pm" data-pm="x2">±</button></div>
+        <div class="fld"><span>Y</span><input type="text" inputmode="decimal" id="y2" autocomplete="off"><button type="button" class="pm" data-pm="y2">±</button></div>
+        <div class="fld"><span class="rl">R</span><input type="text" inputmode="decimal" id="r2" autocomplete="off"></div>
+      </div>
+    </div>
+    <label class="sw">Eingabe als Durchmesser (Ø)<input type="checkbox" id="useDia"></label>
+  </div>
+
+  <div class="card">
+    <h2>Verbindungsart</h2>
+    <div class="modes" id="modes"></div>
+    <div class="rrow">Verbindungsradius R <input type="text" inputmode="decimal" id="R" autocomplete="off"></div>
+  </div>
+
+  <div class="card">
+    <h2>Optionen</h2>
+    <label class="sw">Geschlossene Kontur (mit Kreisbögen)<input type="checkbox" id="closed"></label>
+    <label class="sw">Hilfskreise der Radien zeigen<input type="checkbox" id="showHelpers"></label>
+    <label class="sw">Automatisch einpassen<input type="checkbox" id="autoFit"></label>
+    <label class="sw">Alle Werte fest anzeigen (X/Y, R, Ø)<input type="checkbox" id="showAll"></label>
+  </div>
+
+  <div class="card">
+    <h2>Ergebnis</h2>
+    <div id="info"></div>
+  </div>
+
+  <div class="card">
+    <h2>Elemente<span class="sp"></span><button type="button" class="ghost small" id="btn-copytab">Kopieren</button></h2>
+    <div class="tbl"><table id="tab"></table></div>
+    <p class="hint">Zeile antippen = Element in der Grafik grün hervorheben. G1 = Gerade, G2 = Bogen im Uhrzeigersinn, G3 = gegen den Uhrzeigersinn.</p>
+  </div>
+
+  <div class="card">
+    <h2>Gefangene Punkte</h2>
+    <div class="tbl"><table id="ptab"></table></div>
+    <div class="pinfo" id="pinfo"></div>
+    <div class="btnrow">
+      <button type="button" class="ghost small" id="btn-pcopy">Kopieren</button>
+      <button type="button" class="ghost small" id="btn-pdel">Entfernen</button>
+      <button type="button" class="ghost small" id="btn-pclear">Alle löschen</button>
+    </div>
+    <label class="sw" style="margin-top:6px">Beim Antippen in Zwischenablage<input type="checkbox" id="copyOnPick"></label>
+  </div>
+
+  <div class="card">
+    <h2>Maße</h2>
+    <div id="mlist" class="hint"></div>
+    <div class="btnrow">
+      <button type="button" class="ghost small" id="btn-mcopy">Maße kopieren</button>
+      <button type="button" class="ghost small" id="btn-mclear">Maße löschen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Zeichnung &amp; DXF</h2>
+    <div class="btnrow" style="margin-top:0">
+      <label class="file"><button type="button" class="ghost" style="width:100%;pointer-events:none">📂 DXF öffnen…</button><input type="file" id="file-dxf" accept=".dxf,.DXF,application/dxf,image/vnd.dxf,application/octet-stream,text/plain"></label>
+      <button type="button" class="ghost" id="btn-new">Neu</button>
+    </div>
+    <p class="hint" id="dxfname"></p>
+    <div class="rrow" style="margin-top:4px">Dateiname <input type="text" id="fname" style="flex:1;width:auto;text-align:left;font-family:inherit" autocomplete="off" autocapitalize="off"></div>
+    <label class="sw">als Polylinie (geschlossener Zug)<input type="checkbox" id="dxfPoly"></label>
+    <label class="sw">Kreise mitspeichern (Layer KREISE)<input type="checkbox" id="dxfCircles"></label>
+    <button type="button" class="orange" id="btn-dxf" style="width:100%;margin-top:8px;min-height:52px">💾 DXF speichern / teilen</button>
+  </div>
+
+  <div class="card">
+    <h2>Ausgabe</h2>
+    <div class="grid2">
+      <button type="button" class="ghost" id="btn-pdf">📄 PDF (A4 quer)</button>
+      <button type="button" class="ghost" id="btn-print">🖨 Drucken</button>
+      <button type="button" class="ghost" id="btn-shot">📷 Screenshot</button>
+      <button type="button" class="ghost" id="btn-help2">📖 Anleitung</button>
+    </div>
+  </div>
+
+  <div class="card" id="qr-card">
+    <h2>App teilen (QR-Code)</h2>
+    <div id="qrbox"></div>
+    <p class="url" id="qr-url"></p>
+    <div class="btnrow"><button type="button" class="ghost" id="btn-share">🔗 Link teilen</button></div>
+    <p class="hint">Mit der iPhone-Kamera scannen → in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“. Danach startet die App wie eine normale App und funktioniert auch offline.</p>
+  </div>
+  <footer>Kreisverbindung 1.5 · JB · erstellt mit Claude</footer>
+</main>
+
+<div class="ov hide" id="ctx"><div class="sheet"><h3 id="ctx-title"></h3><div class="acts" id="ctx-acts"></div></div></div>
+
+<div class="ov hide" id="help"><div class="sheet">
+  <div style="display:flex;align-items:center"><h3 style="flex:1;margin:0">Anleitung</h3><button type="button" class="small" id="help-close">Schließen</button></div>
+  <p>Die App berechnet, wie zwei Kreise verbunden werden: mit Tangenten oder mit einem Verbindungsradius R. Sie zeigt alle Berühr-/Tangentenpunkte, Mittelpunkte, Längen und die Fräsrichtung (G1/G2/G3), zeichnet das Ergebnis und speichert es als DXF (R12) für Xilog Maestro. Alles rechnet auf dem iPhone – nichts wird hochgeladen.</p>
+  <h4>1. Eingaben</h4>
+  <ul><li>Kreis 1 (M1) und Kreis 2 (M2): Mittelpunkt X / Y und Radius.</li><li>„Eingabe als Durchmesser“: statt Radius wird Ø eingegeben.</li><li>Komma oder Punkt als Dezimaltrenner. Die ±-Taste dreht das Vorzeichen (die iPhone-Zahlentastatur hat kein Minus).</li><li>Jede Änderung wird sofort neu berechnet, falsche Eingaben werden rot markiert.</li><li>„⇄ Tauschen“ vertauscht K1 und K2 (ändert die Laufrichtung der Kontur).</li></ul>
+  <h4>2. Verbindungsarten</h4>
+  <ul><li><b>Außentangenten</b> (offener Riemen): zwei Geraden, die beide Kreise außen berühren.</li><li><b>Innentangenten</b> (gekreuzter Riemen): zwei Geraden, die sich zwischen den Kreisen kreuzen – nur wenn sich die Kreise nicht überschneiden.</li><li><b>Radius R konkav</b>: Bogen, der beide Kreise von außen berührt („Taille“/Hohlkehle). Kleinstes R = (Abstand − r1 − r2) / 2.</li><li><b>Radius R konvex</b>: Bogen, der beide Kreise umschließt. R muss größer als beide Radien und mindestens (Abstand + r1 + r2) / 2 sein.</li></ul>
+  <p>Das kleinste mögliche R steht im Ergebnis.</p>
+  <h4>3. Geschlossene Kontur</h4>
+  <p>Ergänzt die Verbindungen mit den passenden Kreisbögen zu einem geschlossenen Umriss (Hebel, Langloch, Lasche). Die Kontur läuft gegen den Uhrzeigersinn: rechte Verbindung K1→K2, Bogen um K2, linke Verbindung zurück, Bogen um K1. „Links/rechts“ gilt mit Blick von M1 nach M2. Bei Innentangenten gibt es keine geschlossene Kontur.</p>
+  <h4>4. Grafik bedienen</h4>
+  <ul><li>Ein Finger ziehen = verschieben, zwei Finger = zoomen und verschieben.</li><li>⤢ = alles einpassen, ⇕ = Grafik kleiner/größer, 📌 = Grafik oben anheften oder mitscrollen lassen.</li><li>Blau = Kreise, Orange = Ergebnis, grau gestrichelt = Hilfskreise der Radien, P1, P2 … = Berührpunkte, der Pfeil zeigt die Laufrichtung.</li><li>Lange auf ein Element drücken = Menü (als Kreis 1/2 übernehmen, löschen, stutzen, Maß löschen …).</li></ul>
+  <h4>5. Punkte fangen (Werkzeug „Fangen“)</h4>
+  <ul><li>Punkt antippen: er wird gefangen (M1/M2, Berührpunkte P…, Mittelpunkte MR der Radien, Quadranten, Linien-/Bogenmitten, End- und Schnittpunkte der Zeichnung).</li><li>Er bekommt eine Nummer, ein Koordinatenschild mit X, Y, R und Ø und steht in der Liste „Gefangene Punkte“.</li><li>Ab dem zweiten Punkt werden ΔX, ΔY, Abstand und Winkel zum vorherigen Punkt angezeigt.</li><li>„Beim Antippen in Zwischenablage“: X und Y werden sofort kopiert (Tab-getrennt).</li><li>Listenzeile antippen = markieren, „Entfernen“ löscht den markierten (sonst den letzten) Punkt.</li></ul>
+  <h4>6. Messen</h4>
+  <ul><li><b>Messen gerade</b>: waagrecht (ΔX) oder senkrecht (ΔY). <b>Messen schräg</b>: wahrer Abstand L, Winkel ∠, ΔX und ΔY.</li><li>Finger auf den 1. Punkt legen – beim Ziehen zeigt die Lupe-Markierung den gefangenen Punkt – loslassen setzt ihn. Genauso den 2. Punkt. Dann den Finger ziehen, um die Maßlinie zu platzieren, loslassen legt sie ab.</li><li>Bei „gerade“ entscheidet die Position: oberhalb/unterhalb = waagrecht, links/rechts = senkrecht.</li><li>Im Messen-Modus verschiebt man die Ansicht mit zwei Fingern.</li><li>Maße bleiben stehen, erscheinen im Screenshot und im PDF, werden aber nicht in die DXF geschrieben.</li></ul>
+  <h4>7. Zeichnung: DXF öffnen, Löschen, Stutzen</h4>
+  <ul><li>„DXF öffnen…“ lädt eine ASCII-DXF aus „Dateien“ (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE). Die Berechnung wird dabei ausgeblendet.</li><li>Lange auf einen Kreis/Bogen drücken → „Als Kreis 1/2 übernehmen“.</li><li>„Ergebnis → Zeichnung“: die Kontur (Layer KONTUR) wird Teil der Zeichnung; ohne geschlossene Kontur auch die beiden Kreise (Layer KREISE) – so kann man sie danach stutzen.</li><li><b>Löschen</b>: Element antippen (wird rot), noch einmal antippen = löschen. Auch Maße.</li><li><b>Stutzen</b>: Teilstück zwischen zwei Schnittpunkten antippen (rot gestrichelt), noch einmal antippen = wegschneiden. Ohne Schnittpunkt wird das ganze Element entfernt. Nur Elemente der Zeichnung, nicht die orange Berechnung.</li><li>↶ Rückgängig: bis zu 100 Schritte. „Neu“ leert die Zeichnung.</li></ul>
+  <h4>8. DXF speichern</h4>
+  <ul><li>Öffnet das Teilen-Menü: „In Dateien sichern“, AirDrop, Mail … Koordinaten genau wie eingegeben (Nullpunkt = Nullpunkt der Eingaben).</li><li>„als Polylinie“: zusammenhängende Linien/Bögen werden zu Zügen verkettet, geschlossene Züge als geschlossene Polylinie (Bögen über Bulge). Sonst einzelne LINE/ARC.</li><li>„Kreise mitspeichern“: die beiden Ausgangskreise zusätzlich auf Layer KREISE (z. B. für Bohrungen).</li></ul>
+  <h4>9. Ausgabe</h4>
+  <ul><li>PDF: Druckseite A4 quer (Grafik, Eingaben, Ergebnis, Elementtabelle, gefangene Punkte, Maße) – teilen, sichern oder über das Teilen-Menü drucken.</li><li>Drucken: öffnet den iOS-Druckdialog (AirPrint).</li><li>Screenshot: die Grafik wie gerade zu sehen, in hoher Auflösung als PNG.</li></ul>
+  <h4>10. Meldungen</h4>
+  <p>Ist eine Verbindung nicht möglich, steht der Grund rot im Ergebnis (z. B. „R ist zu klein“ mit dem kleinsten möglichen R). Grenzfälle werden orange angezeigt.</p>
+  <p class="hint">Alle Eingaben, die Zeichnung, Punkte und Maße bleiben auf dem Gerät gespeichert, auch nach dem Schließen.</p>
+</div></div>
+
+<div id="toast"></div>
+<div id="print-area"><img id="print-img" alt=""></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="kv-geom.js"></script>
+<script src="kv-app.js"></script>
+</body>
+</html>
